@@ -98,11 +98,6 @@ struct RespawnInfoWithHandle : RespawnInfo
 
 Map::~Map()
 {
-#ifdef ELUNA
-    delete eluna;
-    eluna = nullptr;
-#endif
-
     while (FarSpellCallback* callback = _farSpellCallbacks.Dequeue())
         delete callback;
 
@@ -161,8 +156,9 @@ i_scriptLock(false), _respawnTimes(std::make_unique<RespawnListContainer>()), _r
     // lua state begins uninitialized
     eluna = nullptr;
 
-    if (sElunaConfig->IsElunaEnabled() && !sElunaConfig->IsElunaCompatibilityMode() && sElunaConfig->ShouldMapLoadEluna(id))
-        eluna = new Eluna(this);
+    if (sElunaConfig->IsElunaEnabled() && sElunaConfig->ShouldMapLoadEluna(id))
+        if (!Instanceable())
+            eluna = std::make_unique<Eluna>(this);
 #endif
 
     //lets initialize visibility distance for map
@@ -4180,13 +4176,3 @@ std::string InstanceMap::GetDebugInfo() const
 }
 
 template struct TC_GAME_API TypeListContainer<MapStoredObjectsUnorderedMap, Creature, GameObject, DynamicObject, Pet, Corpse, AreaTrigger, SceneObject, Conversation>;
-
-#ifdef ELUNA
-Eluna* Map::GetEluna() const
-{
-    if (sElunaConfig->IsElunaCompatibilityMode())
-        return sWorld->GetEluna();
-
-    return eluna;
-}
-#endif
