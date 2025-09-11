@@ -33,6 +33,10 @@
 #include "Timer.h"
 #include "UniqueTrackablePtr.h"
 
+#ifdef ELUNA
+#include "ElunaMgr.h"
+#endif
+
 #include <atomic>
 #include <list>
 #include <memory>
@@ -800,8 +804,7 @@ class TC_GAME_API World
         }
 
 #ifdef ELUNA
-        Eluna* GetEluna() const { return eluna.get(); }
-        std::unique_ptr<Eluna> eluna;
+        Eluna* GetEluna() const { return sElunaMgr->Get(_elunaInfo); }
 #endif
 
     protected:
@@ -922,6 +925,9 @@ class TC_GAME_API World
         // War mode balancing
         void UpdateWarModeRewardValues();
 
+#ifdef ELUNA
+        ElunaInfo _elunaInfo;
+#endif
     friend class debug_commandscript;
 };
 
