@@ -19,10 +19,6 @@ jobs:
             cxx: clang++-20
             pch: 1
             launcher: 
-          - cc: clang-20
-            cxx: clang++-20
-            pch: 0
-            launcher: ccache
     steps:
     - uses: actions/checkout@v7
       with:
